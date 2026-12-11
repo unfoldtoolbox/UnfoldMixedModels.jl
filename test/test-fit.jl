@@ -92,6 +92,14 @@ end
         atol = 0.1,
     )
 
+    # Union{Missing,Float64} eltype without actual missings fits normally
+    fit_e(d) = fit(UnfoldModel, f, evts_e, d, times; show_progress = false)
+    @test coef(fit_e(allowmissing(data_e))) ≈ coef(fit_e(data_e))
+    # actual missings give a clear error
+    d = allowmissing(data_e)
+    d[1, 1, 1] = missing
+    @test_throws "missing values in data are not supported" fit_e(d)
+
 
     # Timexpanded Univariate Mixed
     f = @formula 0 ~ 1 + A + B + (1 + A | subject)
