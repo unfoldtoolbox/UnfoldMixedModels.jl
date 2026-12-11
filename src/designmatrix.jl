@@ -5,7 +5,6 @@ end
 
 check_groupsorting(r::MatrixTerm) = check_groupsorting(r.terms)
 function check_groupsorting(r::Tuple)
-    @debug "checking group sorting"
     ix = findall(isa.(r, MixedModels.AbstractReTerm))
 
     rhs(x::RandomEffectsTerm) = x.rhs
@@ -20,7 +19,6 @@ function Unfold.unfold_apply_schema(
     f,
     schema,
 )
-    @debug "LMM apply schema"
     f_new = apply_schema(f, schema, MixedModels.LinearMixedModel)
     check_groupsorting(f_new.rhs)
     return f_new
@@ -88,14 +86,12 @@ function change_ReMat_size!(remat::MixedModels.AbstractReMat, m::Integer)
         remat.z = [remat.z zeros((size(remat.z)[1], n))]
     end
 
-    #ReMat{T,S}(remat.trm, refs, levels, cnames, z, wtz, λ, inds, adjA, scratch)
 end
 
 
 function equalize_ReMat_lengths!(remats::NTuple{A,MixedModels.AbstractReMat}) where {A}
     # find max length
     m = maximum([x[1] for x in size.(remats)])
-    @debug "combining lengths: $m"
     # for each reMat
     for k in range(1, length = length(remats))
         remat = remats[k]
@@ -141,7 +137,6 @@ function StatsModels.modelcols(
         rhs = term.term.term.rhs
     else
 
-        println("term.term: $(dump(term.term))")
         error("unknown RE structure, has no field .rhs:$(typeof(term.term))")
 
     end
@@ -204,7 +199,6 @@ function StatsModels.modelcols(
     end
 
     cnames = coefnames(term)
-    #print(refs)
     adjA = MixedModels.adjA(refs, z)
     scratch = Matrix{T}(undef, (S, length(levels)))
 
@@ -213,7 +207,6 @@ function StatsModels.modelcols(
 end
 function change_modelmatrix_size!(m, fe::AbstractSparseMatrix, remats)
     change_ReMat_size!.(remats, Ref(m))
-    @debug "changemodelmatrix" typeof(fe)
     fe = SparseMatrixCSC(m, fe.n, fe.colptr, fe.rowval, fe.nzval)
     return (fe, remats...)
 end
@@ -229,4 +222,3 @@ in the case of a Tuple (MixedModels - FeMat/ReMat Tuple), returns only the FeMat
 """
 Unfold.modelmatrices(modelmatrix::Tuple) = modelmatrix[1]
 
-#modelcols(rhs::MatrixTerm, tbl) = modelcols.(rhs, Ref(tbl))
