@@ -60,7 +60,7 @@ UnfoldLinearMixedModel{T}(d::Vector) where {T} = UnfoldLinearMixedModel{T}(
     UnfoldLinearMixedModelFit{T,3}(),
 )
 UnfoldLinearMixedModel{T}(d::Vector, X::Vector{<:AbstractDesignMatrix}) where {T} =
-    UnfoldLinearMixedModel{T}(deepcopy(d), X, DataFrame())
+    UnfoldLinearMixedModel{T}(deepcopy(d), X, UnfoldLinearMixedModelFit{T,3}())
 
 
 """

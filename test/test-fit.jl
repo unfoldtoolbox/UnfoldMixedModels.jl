@@ -70,6 +70,10 @@ end
         atol = 0.01,
     )
 
+    # fit directly from a designmatrix
+    m_X = fit(UnfoldLinearMixedModel, designmatrix(m_mum), data_e; show_progress = false)
+    @test coef(m_X) ≈ coef(m_mum)
+
 
 
     # with missing
