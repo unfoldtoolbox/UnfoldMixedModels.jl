@@ -146,13 +146,15 @@ end
 
 
 function prepare_modelmatrix(uf)
+    # mass-univariate events have different trials, they can't be combined into one LMM
+    uf isa UnfoldLinearMixedModel &&
+        length(Unfold.designmatrix(uf)) > 1 &&
+        error(
+            "multiple events are not supported for mass-univariate mixed models (UnfoldLinearMixedModel). Fit each event separately.",
+        )
     Xs = modelmatrix(uf)
-    if isa(Xs, Vector)
-        if length(Xs) > 1
-            @warn "multi-event LMM currently not supported"
-        end
-        Xs = Xs[1]
-    end
+    # one event comes as a Vector with one Tuple; multiple (continuous-time) events are already combined into one Tuple
+    Xs = isa(Xs, Vector) ? only(Xs) : Xs
     # work on copies of the ReMats: the fit may modify them (equalize/truncate sizes)
     # and the stored designmatrix must not be modified
     Xs = (Unfold.extend_to_larger(Xs[1]), deepcopy.(Xs[2:end])...)

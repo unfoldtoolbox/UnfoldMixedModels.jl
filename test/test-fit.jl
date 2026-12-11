@@ -341,3 +341,21 @@ end
     uf = fit(UnfoldModel, des, evts, data; show_progress = false)
     @test size(coef(uf)) == (1, 100, 3)
 end
+
+@testset "LMM multi-event mass-univariate gives a clear error" begin
+    data, evts = UnfoldSim.predef_eeg(10; n_items = 20, sfreq = 10, return_epoched = true)
+    data = reshape(data, 1, size(data, 1), :)
+    times = range(0, 1, size(data, 2))
+    evts.event = ifelse.(evts.condition .== "car", "A", "B")
+    evts.subjectB = evts.subject
+    fA = @formula 0 ~ 1 + continuous + (1 | subject)
+    fB = @formula 0 ~ 1 + continuous + (1 | subjectB)
+    @test_throws "multiple events are not supported" fit(
+        UnfoldModel,
+        ["A" => (fA, times), "B" => (fB, times)],
+        evts,
+        data;
+        eventcolumn = :event,
+        show_progress = false,
+    )
+end
