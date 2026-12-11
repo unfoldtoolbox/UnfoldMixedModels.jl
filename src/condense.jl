@@ -2,7 +2,6 @@
 function MixedModels.tidyσs(
     m::Union{UnfoldLinearMixedModel,UnfoldLinearMixedModelContinuousTime},
 )
-    #    using MixedModels: AbstractReTerm
     t = MixedModels.tidyσs(modelfit(m))
     reorder_tidyσs(t, Unfold.formulas(m))
 end
@@ -40,12 +39,9 @@ This function reorders a MixedModels.tidyσs output, according to the formula an
 
 """
 function reorder_tidyσs(t, f)
-    #@debug typeof(f)
     # get the order from the formula, this is the target
     f_order = random_effect_groupings(f) # formula order
-    @debug f_order
     f_order = vcat(f_order...)
-    @debug f_order
 
     # find the fixefs
     fixef_ix = isnothing.(f_order)
@@ -53,8 +49,6 @@ function reorder_tidyσs(t, f)
 
 
     f_order = string.(f_order[.!fixef_ix])
-    @debug fixef_ix
-    @debug coefnames(f)
 
     f_name = vcat(coefnames(f)...)[.!fixef_ix]
 
@@ -63,8 +57,6 @@ function reorder_tidyσs(t, f)
     t_name = [string(i.column) for i in t if i.iter == 1]
 
     # combine for formula and tidy output the group + the coefname
-    @debug "f" f_order f_name
-    @debug "t" t_order t_name
     f_comb = f_order .* f_name
     t_comb = t_order .* t_name
 
@@ -72,12 +64,10 @@ function reorder_tidyσs(t, f)
     reorder_ix = Int[]
     for f_coef in f_comb
         ix = findall(t_comb .== f_coef)
-        # @debug t_comb, f_coef
         @assert length(ix) == 1 "error in reordering of MixedModels - please file a bugreport!"
         push!(reorder_ix, ix[1])
     end
     @assert length(reorder_ix) == length(t_comb)
-    #@debug reorder_ix
     # repeat and build the index for all timepoints
     reorder_ix_all = repeat(reorder_ix, length(t) ÷ length(reorder_ix))
     for k = 1:length(reorder_ix):length(t)
@@ -126,10 +116,6 @@ function Unfold.make_estimate(
         # permute to channel x time
         ranef_group = permutedims(ranef_group, [2, 1])
 
-        #@debug size(ranef_group)
-        #
-        #ranef_group = repeat(["ranef"], size(coefs, 1), size(ranef(m), 2))
-        #@debug size(ranef_group)
         stderror = fill(nothing, size(estimate))
     end
     group = cat(group_f, ranef_group, dims = ndims(coefs)) |> Unfold.poolArray
@@ -148,8 +134,6 @@ end
 
 function Unfold.get_coefnames(uf::UnfoldLinearMixedModelContinuousTime)
     # special case here, because we have to reorder the random effects to the end, else labels get messed up as we concat (coefs,ranefs)
-    #   coefnames = Unfold.coefnames(formula(uf))
-    #    coefnames(formula(uf)[1].rhs[1])
     formulas = Unfold.formulas(uf)
     if !isa(formulas, AbstractArray) # in case we have only a single basisfunction
         formulas = [formulas]

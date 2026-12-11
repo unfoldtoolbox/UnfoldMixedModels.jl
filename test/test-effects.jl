@@ -11,6 +11,8 @@
         1:size(data, 1),
     )
     eff = effects(Dict(:condition => ["car", "face"]), m)
+    @test sort(unique(eff.condition)) == ["car", "face"]
+    @test size(eff, 1) == 2 * length(unique(eff.time))
 end
 
 

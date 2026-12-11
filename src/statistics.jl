@@ -13,8 +13,6 @@ function fake_lmm(
     @assert length(mm) == 1 "LRT is currently not implemented for fitting multiple events at the same time"
     fcoll = Unfold.modelfit(m)
     feterm = mm[1][1]
-    #reterm = mm[2:end]
-    #fakeY = zeros(size(feterm, 1))
     channel = fcoll.fits[k].channel
     if N == 3
         time_ix = fcoll.fits[k].timeIX
@@ -40,12 +38,8 @@ function fake_lmm(
     lmm.optsum.returnvalue = :success
     setθ!(lmm, fcoll.fits[k].θ)
     updateL!(lmm)
-    #MixedModels.setβ!(lmm, fcoll.fits[k].β)
     return lmm
 end
-
-fake_lmm(data::AbstractArray, m::UnfoldLinearMixedModel) =
-    fake_lmm.(data, m, 1:length(modelfit(m).fits))
 
 """
 $(SIGNATURES)
@@ -53,14 +47,12 @@ $(SIGNATURES)
 Calculate likelihoodratiotest
 """
 function MixedModels.likelihoodratiotest(data::AbstractArray, m::UnfoldLinearMixedModel...)
-    #@info lrtest(fake_lmm.(m,1)...)
     n = length(Unfold.modelfit(m[1]).fits)
     lrt = Array{MixedModels.LikelihoodRatioTest}(undef, n)
     sizehint!(lrt, n)
     for k = 1:n
 
         ms = fake_lmm.(Ref(data), m, k)
-        #@info objective.(ms)
         lrt[k] = MixedModels.likelihoodratiotest(ms...)
     end
     return lrt
