@@ -266,14 +266,8 @@ isa_lmm_formula(f::Tuple) = any(isa_lmm_formula.(f))
 isa_lmm_formula(f::InteractionTerm) = false
 isa_lmm_formula(f::ConstantTerm) = false
 isa_lmm_formula(f::StatsModels.Term) = false
-#isa_lmm_formula(f::FunctionTerm) = false
-function isa_lmm_formula(f::FunctionTerm)
-    try
-        isa_lmm_formula(f.f)
-    catch
-        isa_lmm_formula(f.forig) # StatsMoels  <0.7
-    end
-end
+# `(1|s)` and `zerocorr(...)` are FunctionTerms before apply_schema; dispatch on the wrapped function
+isa_lmm_formula(f::FunctionTerm) = isa_lmm_formula(f.f)
 isa_lmm_formula(f::Function) = false  # catch all
 
 isa_lmm_formula(f::typeof(|)) = true

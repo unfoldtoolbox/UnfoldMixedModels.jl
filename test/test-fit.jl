@@ -5,6 +5,15 @@
     @test Unfold.design_to_modeltype([
         Any => (@formula(0 ~ 1 + (1 | test)), firbasis(τ = (-1, 1), sfreq = 20)),
     ],) == UnfoldLinearMixedModelContinuousTime
+
+    isa_lmm = UnfoldMixedModels.isa_lmm_formula
+    @test !isa_lmm(@formula(0 ~ 1))
+    @test !isa_lmm(@formula(0 ~ 1 + a * b))
+    @test !isa_lmm(@formula(0 ~ 1 + log(a)))
+    @test isa_lmm(@formula(0 ~ (1 | s)))
+    @test isa_lmm(@formula(0 ~ 1 + a + (1 + a | s) + (1 | i)))
+    @test isa_lmm(@formula(0 ~ 1 + zerocorr(1 + a | s)))
+    @test isa_lmm(@formula(0 ~ 1 + log(a) + (1 | s)))
 end
 
 
