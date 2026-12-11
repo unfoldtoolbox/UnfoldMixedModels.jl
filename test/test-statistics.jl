@@ -68,7 +68,7 @@ end
 
         mm_lrt = MixedModels.likelihoodratiotest(lmm0, lmm1)
         #---
-        @test isapprox(mm_lrt.pvalues[1], uf_pval[1, tix]; atol = 1e-10)
+        @test isapprox(last(mm_lrt.pvalues), uf_pval[1, tix]; atol = 1e-10) # MM5 prepends a NaN for the null model
         #---
     end
 
