@@ -54,10 +54,11 @@ end
 UnfoldLinearMixedModel(args...; kwargs...) =
     UnfoldLinearMixedModel{Float64}(args...; kwargs...)
 UnfoldLinearMixedModel{T}() where {T} = UnfoldLinearMixedModel{T}(Pair[])
-UnfoldLinearMixedModel{T}(d::Vector) where {T} = UnfoldLinearMixedModel{T}(
+# Unfold passes eltype(data) as T, which can be Union{Missing,Float64}; fit! rejects actual missings
+UnfoldLinearMixedModel{T}(d::Vector) where {T} = UnfoldLinearMixedModel{nonmissingtype(T)}(
     d,
-    [DesignMatrixLinearMixedModel{T}()],
-    UnfoldLinearMixedModelFit{T,3}(),
+    [DesignMatrixLinearMixedModel{nonmissingtype(T)}()],
+    UnfoldLinearMixedModelFit{nonmissingtype(T),3}(),
 )
 UnfoldLinearMixedModel{T}(d::Vector, X::Vector{<:AbstractDesignMatrix}) where {T} =
     UnfoldLinearMixedModel{T}(deepcopy(d), X, DataFrame())
@@ -84,10 +85,10 @@ UnfoldLinearMixedModelContinuousTime{T}() where {T} =
     UnfoldLinearMixedModelContinuousTime{T}(Pair[])
 
 UnfoldLinearMixedModelContinuousTime{T}(d::Vector) where {T} =
-    UnfoldLinearMixedModelContinuousTime{T}(
+    UnfoldLinearMixedModelContinuousTime{nonmissingtype(T)}(
         d,
-        [DesignMatrixLinearMixedModelContinuousTime{T}()],
-        UnfoldLinearMixedModelFit{T,2}(),
+        [DesignMatrixLinearMixedModelContinuousTime{nonmissingtype(T)}()],
+        UnfoldLinearMixedModelFit{nonmissingtype(T),2}(),
     )
 
 # empty modelfit

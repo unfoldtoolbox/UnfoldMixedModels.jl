@@ -144,6 +144,16 @@ function StatsModels.fit!(
     return uf
 end
 
+function StatsModels.fit!(
+    uf::Union{UnfoldLinearMixedModel,UnfoldLinearMixedModelContinuousTime},
+    data::AbstractArray{Union{Missing,T}};
+    kwargs...,
+) where {T<:Number}
+    any(ismissing, data) && error(
+        "missing values in data are not supported for mixed models. Remove them first, e.g. with `Unfold.drop_missing_epochs`",
+    )
+    return fit!(uf, disallowmissing(data); kwargs...)
+end
 
 function prepare_modelmatrix(uf)
     Xs = modelmatrix(uf)
@@ -193,7 +203,7 @@ LinearMixedModel_wrapper(
     Xs;
     wts = [],
 ) where {TData<:Union{Missing,Number}} =
-    @error("currently no support for missing values in MixedModels.jl")
+    error("currently no support for missing values in MixedModels.jl")
 
 """
 $(SIGNATURES)
